@@ -408,7 +408,7 @@ export function Dashboard({ history, t, s, choose, open, go }) {
           </button>
         </div>
         <CourseTable
-          rows={t.items.slice(0, 6)}
+          rows={t.items}
           open={open}
           history={history}
           compact
