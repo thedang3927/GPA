@@ -80,9 +80,7 @@ const hashPage = () =>
 function App() {
   const [session, setSession] = useState(db ? undefined : null),
     [recovery, recover] = useState(false)
-  const [source, setSource] = useState(() =>
-    localStorage.getItem('diemso.source') === 'local' ? 'local' : 'demo',
-  )
+  const [source, setSource] = useState('local')
   const user = session?.user,
     mode = user ? 'cloud' : source
   useEffect(() => {
@@ -95,7 +93,6 @@ function App() {
     return () => data.subscription.unsubscribe()
   }, [])
   function switchMode(m) {
-    localStorage.setItem('diemso.source', m)
     setSource(m)
     location.hash = 'home'
   }
