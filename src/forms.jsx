@@ -181,7 +181,7 @@ export function CourseForm({
     e.preventDefault()
     const entry = {
       ...c,
-      code: c.code.trim().toUpperCase(),
+      code: new FormData(e.currentTarget).get('courseCode').trim().toUpperCase(),
       name: c.name.trim(),
       parts: c.mode === 'parts' ? c.parts : parts(),
       score: c.mode === 'direct' ? c.score : null,
@@ -214,8 +214,11 @@ export function CourseForm({
             required
             maxLength={30}
             placeholder="INT1433"
-            value={c.code}
-            onChange={(e) => patch({ code: e.target.value.toUpperCase() })}
+            name="courseCode"
+            defaultValue={c.code}
+            spellCheck={false}
+            autoComplete="off"
+            onBlur={(e) => patch({ code: e.target.value.trim().toUpperCase() })}
           />
         </label>
         <label>
