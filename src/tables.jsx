@@ -42,6 +42,7 @@ function Subject({ c }) {
         {c.name}
         <small>
           {c.code}
+          {c.kind === 'regular' && c.includeInTermGpa === false && ' · Chỉ tính CPA'}
           {c.kind !== 'regular' &&
             ' · ' +
               { skip: 'Bỏ qua', pass: 'Xét đạt', transfer: 'M/R' }[c.kind]}
