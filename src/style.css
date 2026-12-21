@@ -1382,3 +1382,8 @@ dialog .actions {
     bottom: -17px;
   }
 }
+
+@media screen {
+  .compact .scroller { max-height: min(408px, 65vh); overflow: auto; }
+  .compact .scroller th { position: sticky; top: 0; z-index: 1; background: var(--soft); }
+}
