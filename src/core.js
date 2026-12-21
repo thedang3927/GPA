@@ -87,6 +87,7 @@ export const fresh = (term) => ({
   code: '',
   credits: 3,
   kind: 'regular',
+  includeInTermGpa: true,
   mode: 'direct',
   score: null,
   parts: parts(),
@@ -205,7 +206,7 @@ export function summary(rows, s, cumulative = false) {
     used = [...map.values()]
   }
   const counted = used.filter(
-    (c) => c.four != null && (!cumulative || s.includeF || c.passed),
+    (c) => c.four != null && (cumulative || c.includeInTermGpa !== false) && (!cumulative || s.includeF || c.passed),
   )
   const credits = sum(counted, (c) => c.credits)
   const points = round(sum(counted, (c) => c.credits * c.four))
