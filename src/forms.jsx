@@ -263,6 +263,8 @@ export function CourseForm({
           </select>
         </label>
       </div>
+      {c.kind === 'regular' && <label className="check"><input type="checkbox" checked={c.includeInTermGpa !== false} onChange={e => patch({includeInTermGpa: e.target.checked})}/>Tính vào GPA học kỳ</label>}
+      {c.kind === 'regular' && c.includeInTermGpa === false && <small>Môn này vẫn được xét khi tính CPA tích lũy.</small>}
       <div className="tabs">
         {[
           ['direct', 'Điểm tổng kết'],
