@@ -99,11 +99,11 @@ export function CourseTable({
               {!compact && (
                 <td>{shortTerm(history.find((t) => t.id === c.term))}</td>
               )}
-              <td>{c.credits}</td>
-              {show('ten') && <td>{fmt(c.ten, 1)}</td>}
-              {show('four') && <td>{fmt(c.four, 1)}</td>}
+              <td data-label="Tín chỉ">{c.credits}</td>
+              {show('ten') && <td data-label="Hệ 10">{fmt(c.ten, 1)}</td>}
+              {show('four') && <td data-label="Hệ 4">{fmt(c.four, 1)}</td>}
               {show('letter') && (
-                <td>
+                <td data-label="Điểm chữ">
                   <b className={'grade g' + c.letter[0]}>{c.letter}</b>
                 </td>
               )}
