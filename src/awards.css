@@ -13,8 +13,7 @@
 .awardIntro > div {
   flex: 1 1 320px;
 }
-.awardIntro progress,
-.studyNote progress {
+.awardIntro progress {
   display: block;
   width: 100%;
   max-width: 530px;
@@ -34,9 +33,7 @@
 .award h2 {
   margin: 16px 0 5px;
 }
-.award p,
-.studyNote p,
-.studyNote b {
+.award p {
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -56,10 +53,6 @@
 .award.won {
   background: linear-gradient(135deg, var(--mint), var(--card) 65%);
   border-color: color-mix(in srgb, var(--green) 26%, var(--border));
-}
-.studyNote p,
-.studyNote small {
-  margin-top: 8px;
 }
 .notice a {
   color: var(--main);

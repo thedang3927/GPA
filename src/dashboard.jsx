@@ -11,7 +11,6 @@ import {
 import { fmt, shortTerm, rank } from './core'
 import { CourseTable } from './tables'
 import { Select } from './Select'
-import { StudyNotice } from './Awards'
 function Diff({ a, b }) {
   if (a == null || b == null) return <small>Chưa có kỳ đối chiếu</small>
   const delta = a - b,
@@ -397,7 +396,6 @@ export function Dashboard({ history, t, s, choose, open, go }) {
   return (
     <>
       <Metrics t={t} prev={history[history.indexOf(t) - 1]} s={s} />
-      <StudyNotice {...{ history, t, s, go }} />
       <section className="charts">
         <Trend
           history={history.slice(0, history.indexOf(t) + 1)}

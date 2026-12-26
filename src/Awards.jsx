@@ -99,6 +99,9 @@ export function RulesPanel({ data, s, patch }) {
   try {
     preview = report(validate({ ...data, settings: s }))
   } catch {}
+  const latest = preview?.history.at(-1)
+  const alerts = latest ? academicAlerts(preview.history, latest, s) : []
+  const repeat = preview && retakes(preview.rows, s)
   const skipped = data.courses.filter((c) => excluded(c, s))
   return (
     <>
@@ -198,77 +201,21 @@ export function RulesPanel({ data, s, patch }) {
         <div className="notice">
           CPA dự kiến sau khi lưu <strong>{fmt(preview.total.four)}</strong> ·{' '}
           {preview.total.earned} tín chỉ đạt
+          {s.profile === 'fpt' && <small>Trung bình tích lũy hệ 10 · {fmt(preview.total.ten)}</small>}
+          {alerts.map((message) => (
+            <p key={message} className="bad">{termLabel(latest)} · {message}</p>
+          ))}
+          {repeat.over && (
+            <p className="bad">
+              Học lại sau F · {repeat.credits}/{s.total} tín chỉ, vượt ngưỡng {s.retakeLimit}%.
+              Kiểm tra quy chế xếp loại tốt nghiệp của khóa.
+            </p>
+          )}
           <small>
             Áp dụng cho tất cả học kỳ. Tổng tín chỉ chương trình do bạn nhập.
           </small>
         </div>
       )}
     </>
-  )
-}
-export function StudyNotice({ history, t, s, go }) {
-  const alerts = academicAlerts(history, t, s)
-  const until = history.slice(0, history.indexOf(t) + 1)
-  const rows = until.flatMap((h) => h.items)
-  const repeat = retakes(rows, s)
-  const failed = t.gpa.used.filter((c) => !c.passed)
-  const pending = t.items.some(
-    (c) => c.passed === null && !c.excluded && c.kind === 'regular',
-  )
-  const showRate = !!s.retakeLimit
-  if (!alerts.length && !showRate && !failed.length && s.profile !== 'fpt')
-    return null
-  return (
-    <section className="card studyNote">
-      <div className="split">
-        <h2>Theo dõi học vụ</h2>
-        <button className="link" onClick={() => go('settings')}>
-          Quy chế
-        </button>
-      </div>
-      {s.profile === 'fpt' && (
-        <p>
-          FPT · Trung bình hệ 10 của kỳ {fmt(t.gpa.ten)} · Tích lũy{' '}
-          {fmt(t.cpa.ten)}. Các chỉ số hệ 4 và xếp loại chỉ tham khảo.
-        </p>
-      )}
-      {alerts.map((a) => (
-        <p className="bad" key={a}>
-          {a}
-        </p>
-      ))}
-      {failed.length > 0 && (
-        <p className="bad">
-          Chưa đạt trong kỳ · {failed.map((c) => c.name).join(', ')}
-        </p>
-      )}
-      {showRate && (
-        <>
-          <p>
-            Học lại sau F ·{' '}
-            <b>
-              {repeat.credits}/{s.total} tín chỉ (
-              {fmt((repeat.credits * 100) / s.total)}%)
-            </b>{' '}
-            · Ngưỡng {s.retakeLimit}%
-          </p>
-          <progress
-            max={(s.total * s.retakeLimit) / 100}
-            value={repeat.credits}
-          />
-          {repeat.over && (
-            <b className="bad">
-              Đã vượt ngưỡng theo dõi. Nếu tốt nghiệp loại Giỏi hoặc Xuất sắc,
-              hãy kiểm tra nguy cơ giảm một bậc theo quy chế của khóa.
-            </b>
-          )}
-          <small>
-            Tính đến hết kỳ đang xem, mỗi mã môn có F rồi học lại tính một lần,
-            kể cả lần đang chờ điểm. {repeat.codes.join(', ')}{' '}
-            {pending ? 'Kỳ này còn môn chờ điểm.' : ''}
-          </small>
-        </>
-      )}
-    </section>
   )
 }

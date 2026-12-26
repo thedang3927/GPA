@@ -458,6 +458,21 @@ i svg {
   background: #dbf7ef;
   color: #008669;
 }
+[data-theme='dark'] .metrics .purple {
+  background: #352e50;
+  color: #cebaff;
+}
+[data-theme='dark'] .metrics .blue {
+  background: #1c3755;
+  color: #86bfff;
+}
+[data-theme='dark'] .metrics .orange {
+  background: #453222;
+  color: #ffbe70;
+}
+.metrics .value {
+  font-variant-numeric: tabular-nums;
+}
 .value,
 .ring strong,
 .scores strong,
@@ -1118,7 +1133,7 @@ dialog > .notice {
     gap: 13px;
   }
   .mobile:not(button) {
-    padding: 10px 13px;
+    padding: 6px 13px;
   }
   .pagehead {
     margin: 0;
@@ -1172,11 +1187,16 @@ dialog > .notice {
     padding: 15px;
   }
   .metrics article {
-    padding: 13px;
-    min-height: 129px;
-    gap: 9px;
+    padding: 12px;
+    min-height: 112px;
+    gap: 6px;
+  }
+  .metrics .waves {
+    opacity: 0.15;
+    mask-image: linear-gradient(to right, transparent 25%, black);
   }
   .label {
+    gap: 6px;
     font-size: 12px;
   }
   .label i {
@@ -1399,7 +1419,6 @@ dialog .actions {
   .scores { gap: 12px; }
 }
 @media screen and (max-width: 1050px) {
-  header.mobile { position: sticky; top: 0; z-index: 3; }
   aside { width: min(305px, 88vw); overscroll-behavior: contain; }
   aside:not(.visible) { visibility: hidden; }
   body:has(aside.visible) { overflow: hidden; }
@@ -1491,7 +1510,8 @@ dialog .actions {
   .actions .btn { font-size: 12px; padding-inline: 8px; }
 }
 @media screen and (max-height: 520px) {
-  header.mobile, dialog .actions, .dialoghead { position: static; }
+  dialog .actions, .dialoghead { position: static; }
   dialog { max-height: 96dvh; }
   .compact .scroller { max-height: 75dvh; }
 }
+
