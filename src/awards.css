@@ -1,0 +1,70 @@
+.awards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: 16px;
+}
+.awardIntro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.awardIntro > div {
+  flex: 1 1 320px;
+}
+.awardIntro progress,
+.studyNote progress {
+  display: block;
+  width: 100%;
+  max-width: 530px;
+  height: 10px;
+  accent-color: var(--green);
+  margin: 11px 0;
+}
+.award i {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+.award i svg {
+  width: 24px;
+  height: 24px;
+}
+.award h2 {
+  margin: 16px 0 5px;
+}
+.award p,
+.studyNote p,
+.studyNote b {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.award .split small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.award .split b {
+  font-size: 12px;
+  color: var(--main);
+}
+.award.locked i {
+  background: var(--soft);
+  color: var(--light);
+}
+.award.won {
+  background: linear-gradient(135deg, var(--mint), var(--card) 65%);
+  border-color: color-mix(in srgb, var(--green) 26%, var(--border));
+}
+.studyNote p,
+.studyNote small {
+  margin-top: 8px;
+}
+.notice a {
+  color: var(--main);
+  font-weight: 600;
+}
+.stack small {
+  overflow-wrap: anywhere;
+}

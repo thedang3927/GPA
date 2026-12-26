@@ -140,3 +140,67 @@ test('Dự báo CPA và xếp loại', () => {
   assert.equal(rank(3.2), 'Giỏi')
   assert.equal(rank(1.99), 'Yếu')
 })
+
+import {
+  achievements,
+  applyProfile,
+  retakes,
+  profiles,
+  academicAlerts,
+} from '../src/rules.js'
+test('Mẫu trường, ngưỡng và thang 4 có hai số lẻ', () => {
+  for (const id of Object.keys(profiles)) {
+    const d = demo()
+    d.settings = applyProfile(d.settings, id)
+    validate(JSON.parse(JSON.stringify(d)))
+    assert.equal(report(d).history.length, 5)
+  }
+  const convert = (id, n) =>
+    grade({ ...fresh('x'), score: n }, applyProfile(s, id))
+  assert.equal(convert('ftu', 8.1).letter, 'B')
+  assert.equal(convert('neu', 4.4).letter, 'F')
+  assert.equal(convert('hust', 9.1).letter, 'A')
+  assert.equal(convert('fpt', 8.7).four, 3.75)
+  assert.equal(convert('uet', 8.7).four, 3.7)
+})
+test('Tự loại, ghi đè, danh hiệu khi chờ điểm', () => {
+  const d = empty()
+  const add = (name, score) =>
+    d.courses.push({
+      ...fresh(d.terms[0].id),
+      name,
+      code: name.toUpperCase(),
+      score,
+      group: 'major',
+    })
+  add('GDTC 1', 4)
+  add('DSA', 9)
+  add('AI', null)
+  d.settings = applyProfile(d.settings, 'ptit')
+  assert.equal(achievements(report(d).history).filter((x) => x[2]).length, 0)
+  d.courses[2].score = 10
+  const result = report(validate(d))
+  assert.equal(result.total.earned, 6)
+  assert.ok(achievements(result.history)[5][2])
+  assert.ok(achievements(result.history)[1][2])
+  d.courses[0].forceInclude = true
+  assert.equal(report(d).total.earned, 9)
+})
+test('Cải thiện sau khi đạt và học lại sau F, đúng ngưỡng 5%', () => {
+  const a = row('A', 2),
+    b = row('A', 9),
+    c = row('B', 6),
+    d = row('B', 9)
+  const opts = { total: 60, retakeLimit: 5 }
+  assert.deepEqual(retakes([a, b, b, c, d], opts), {
+    credits: 3,
+    codes: ['A'],
+    over: false,
+  })
+  assert.equal(retakes([a, b], { ...opts, total: 59 }).over, true)
+  const data = demo()
+  data.settings = applyProfile(data.settings, 'ptit')
+  data.courses.forEach((c) => (c.score = 1))
+  const { history } = report(data)
+  assert.ok(academicAlerts(history, history[0], data.settings).length >= 2)
+})

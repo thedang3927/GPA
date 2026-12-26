@@ -1,14 +1,5 @@
-export const PTIT = [
-  ['A+', 9, 4],
-  ['A', 8.5, 3.7],
-  ['B+', 8, 3.5],
-  ['B', 7, 3],
-  ['C+', 6.5, 2.5],
-  ['C', 5.5, 2],
-  ['D+', 5, 1.5],
-  ['D', 4, 1],
-  ['F', 0, 0],
-]
+import { PTIT, profiles, excluded } from './rules.js'
+export { PTIT }
 export const kinds = {
   regular: 'Tính GPA và CPA',
   pass: 'Đạt / không đạt (P)',
@@ -87,6 +78,9 @@ export const fresh = (term) => ({
   code: '',
   credits: 3,
   kind: 'regular',
+  group: '',
+  forceInclude: false,
+  thesis: false,
   includeInTermGpa: true,
   mode: 'direct',
   score: null,
@@ -169,7 +163,14 @@ export function grade(c, s) {
     component ? sum(c.parts, (p) => p[1] * p[2]) / 100 : c.score,
     1,
   )
-  const blocked = component && s.zeroFail && c.parts.some((p) => p[2] === 0)
+  const hust = s.profile === 'hust' && c.kind === 'regular'
+  const blocked =
+    (component &&
+      c.parts.some(
+        (p) =>
+          (s.zeroFail && p[2] === 0) || (hust && p[2] < (c.thesis ? 5 : 3)),
+      )) ||
+    (hust && c.thesis && ten < 5.5)
   const [letter, , four] = blocked
     ? ['F', 0, 0]
     : s.scale.find((r) => ten >= r[1])
@@ -187,6 +188,7 @@ export function grade(c, s) {
 export function summary(rows, s, cumulative = false) {
   let used = rows.filter(
     (c) =>
+      !c.excluded &&
       c.kind !== 'skip' &&
       c.passed != null &&
       (cumulative || c.kind !== 'transfer'),
@@ -206,10 +208,16 @@ export function summary(rows, s, cumulative = false) {
     used = [...map.values()]
   }
   const counted = used.filter(
-    (c) => c.four != null && (cumulative || c.includeInTermGpa !== false) && (!cumulative || s.includeF || c.passed),
+    (c) =>
+      c.four != null &&
+      (cumulative || c.includeInTermGpa !== false) &&
+      (!cumulative || s.includeF || c.passed),
   )
   const credits = sum(counted, (c) => c.credits)
-  const points = round(sum(counted, (c) => c.credits * c.four))
+  const points = round(
+    sum(counted, (c) => c.credits * c.four),
+    4,
+  )
   const average = (key) =>
     credits ? round(sum(counted, (c) => c.credits * c[key]) / credits) : null
   const passed = used.filter((c) => c.passed),
@@ -230,7 +238,9 @@ export function report(data) {
   const terms = ordered(data),
     s = data.settings
   const rows = terms.flatMap((t) =>
-    data.courses.filter((c) => c.term === t.id).map((c) => grade(c, s)),
+    data.courses
+      .filter((c) => c.term === t.id)
+      .map((c) => ({ ...grade(c, s), excluded: excluded(c, s) })),
   )
   const all = []
   const history = terms.map((t) => {
@@ -294,7 +304,13 @@ export function validate(d) {
   )
   const s = d.settings
   check(
-    str(s.name, 60) &&
+    (!s.profile ||
+      (typeof s.profile === 'string' && Object.hasOwn(profiles, s.profile))) &&
+      (s.studyYear == null || int(s.studyYear, 0, 4)) &&
+      (s.cohort == null || str(s.cohort, 30, true)) &&
+      (s.retakeLimit == null || num(s.retakeLimit, 0, 100)) &&
+      (s.autoExclude == null || typeof s.autoExclude === 'boolean') &&
+      str(s.name, 60) &&
       str(s.school, 80, true) &&
       int(s.total, 1, 1000) &&
       num(s.goal, 0, 4) &&
@@ -306,15 +322,20 @@ export function validate(d) {
   )
   check(
     Array.isArray(s.scale) &&
-      s.scale.length === 9 &&
+      Object.values(profiles).some(
+        (p) =>
+          (p.rules.scale || PTIT).map((r) => r[0]).join('/') ===
+          s.scale.map((r) => r?.[0]).join('/'),
+      ) &&
       s.scale.every(
         (r, i, a) =>
           Array.isArray(r) &&
-          r[0] === PTIT[i][0] &&
+          typeof r[0] === 'string' &&
+          !r[0].includes('/') &&
           num(r[1], 0, 10) &&
           num(r[2], 0, 4) &&
           (!i || (r[1] < a[i - 1][1] && r[2] <= a[i - 1][2])) &&
-          (i !== 8 || (!r[1] && !r[2])),
+          (i !== s.scale.length - 1 || (!r[1] && !r[2])),
       ),
     'Ngưỡng hệ 10 phải giảm dần từ A+ đến F. Điểm hệ 4 không được tăng.',
   )
@@ -340,7 +361,12 @@ export function validate(d) {
     pairs = new Set()
   for (const c of d.courses) {
     check(
-      str(c.id, 64) &&
+      (c.group == null ||
+        ['', 'major', 'general', 'basic'].includes(c.group)) &&
+        [c.forceInclude, c.thesis, c.includeInTermGpa].every(
+          (v) => v == null || typeof v === 'boolean',
+        ) &&
+        str(c.id, 64) &&
         !ids.has(c.id) &&
         terms.has(c.term) &&
         str(c.name, 120) &&

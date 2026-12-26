@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   LayoutDashboard,
+  Trophy,
   Table2,
   CalendarDays,
   Target,
@@ -37,7 +38,14 @@ import { Scores, Terms } from './tables'
 import { Modal, CourseForm, TermForm, Quick, Goals } from './forms'
 import { Account, Settings, Help } from './account'
 
+import { Awards } from './Awards'
 const pages = {
+  awards: [
+    Trophy,
+    'Thành tựu',
+    'Thành tựu học tập',
+    'Bộ sưu tập danh hiệu qua các học kỳ.',
+  ],
   home: [
     LayoutDashboard,
     'Tổng quan',
@@ -279,6 +287,7 @@ function Workspace({ mode, user, switchMode, recovery, recover }) {
     scores: Scores,
     terms: Terms,
     quick: Quick,
+    awards: Awards,
     goals: Goals,
     settings: Settings,
   }[page]
@@ -319,7 +328,7 @@ function Workspace({ mode, user, switchMode, recovery, recover }) {
         </div>
         <nav>
           <h4>Học tập</h4>
-          {['home', 'scores', 'terms'].map(link)}
+          {['home', 'scores', 'terms', 'awards'].map(link)}
           <h4>Công cụ</h4>
           {['quick', 'goals'].map(link)}
         </nav>

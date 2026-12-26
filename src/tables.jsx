@@ -42,7 +42,11 @@ function Subject({ c }) {
         {c.name}
         <small>
           {c.code}
-          {c.kind === 'regular' && c.includeInTermGpa === false && ' · Chỉ tính CPA'}
+          {!c.excluded &&
+            c.kind === 'regular' &&
+            c.includeInTermGpa === false &&
+            ' · Chỉ tính CPA'}
+          {c.excluded && ' · Loại theo quy chế'}
           {c.kind !== 'regular' &&
             ' · ' +
               { skip: 'Bỏ qua', pass: 'Xét đạt', transfer: 'M/R' }[c.kind]}
@@ -101,7 +105,11 @@ export function CourseTable({
               )}
               <td data-label="Tín chỉ">{c.credits}</td>
               {show('ten') && <td data-label="Hệ 10">{fmt(c.ten, 1)}</td>}
-              {show('four') && <td data-label="Hệ 4">{fmt(c.four, 1)}</td>}
+              {show('four') && (
+                <td data-label="Hệ 4">
+                  {fmt(c.four, Number.isInteger(c.four * 10) ? 1 : 2)}
+                </td>
+              )}
               {show('letter') && (
                 <td data-label="Điểm chữ">
                   <b className={'grade g' + c.letter[0]}>{c.letter}</b>

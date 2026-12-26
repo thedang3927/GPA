@@ -10,6 +10,7 @@ import {
   HardDrive,
   FlaskConical,
 } from 'lucide-react'
+import { RulesPanel } from './Awards'
 import { PTIT, validate } from './core'
 import { NumberField } from './forms'
 import { db, configIssue, download } from './storage'
@@ -39,6 +40,7 @@ export function Settings({ data, mode, save, busy, open, theme, toggle }) {
           save({ ...data, settings: s }, 'Đã lưu cài đặt')
         }}
       >
+        <RulesPanel {...{ data, s, patch }} />
         <h2>Hồ sơ học tập</h2>
         <label>
           Tên hiển thị
@@ -123,6 +125,7 @@ export function Settings({ data, mode, save, busy, open, theme, toggle }) {
                   <NumberField
                     key={j}
                     required
+                    step={j ? 0.01 : 0.1}
                     max={j ? 4 : 10}
                     aria-label={l + (j ? ' hệ 4' : ' hệ 10')}
                     disabled={l === 'F'}
@@ -140,7 +143,7 @@ export function Settings({ data, mode, save, busy, open, theme, toggle }) {
           <button
             className="link"
             type="button"
-            onClick={() => patch({ scale: PTIT })}
+            onClick={() => patch({ scale: PTIT, profile: '' })}
           >
             Khôi phục thang PTIT
           </button>

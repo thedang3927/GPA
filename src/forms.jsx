@@ -1,3 +1,4 @@
+import { excluded } from './rules'
 import React, { useState, useRef, useEffect } from 'react'
 import { X, Plus, Trash2, Check, Save } from 'lucide-react'
 import {
@@ -148,11 +149,14 @@ function Result({ c, s }) {
         <>
           <strong>
             {fmt(g.ten, 1)} / 10　·　{g.letter}
-            {g.four != null && '　·　' + fmt(g.four, 1) + ' / 4'}
+            {g.four != null &&
+              '　·　' +
+                fmt(g.four, Number.isInteger(g.four * 10) ? 1 : 2) +
+                ' / 4'}
           </strong>
           <br />
           {g.blocked
-            ? 'Không đạt vì có điểm thành phần bằng 0.'
+            ? 'Không đạt do quy tắc điểm liệt hoặc ngưỡng đồ án.'
             : g.passed
               ? 'Đạt'
               : 'Không đạt'}
@@ -181,7 +185,10 @@ export function CourseForm({
     e.preventDefault()
     const entry = {
       ...c,
-      code: new FormData(e.currentTarget).get('courseCode').trim().toUpperCase(),
+      code: new FormData(e.currentTarget)
+        .get('courseCode')
+        .trim()
+        .toUpperCase(),
       name: c.name.trim(),
       parts: c.mode === 'parts' ? c.parts : parts(),
       score: c.mode === 'direct' ? c.score : null,
@@ -266,8 +273,53 @@ export function CourseForm({
           </select>
         </label>
       </div>
-      {c.kind === 'regular' && <label className="check"><input type="checkbox" checked={c.includeInTermGpa !== false} onChange={e => patch({includeInTermGpa: e.target.checked})}/>Tính vào GPA học kỳ</label>}
-      {c.kind === 'regular' && c.includeInTermGpa === false && <small>Môn này vẫn được xét khi tính CPA tích lũy.</small>}
+      <label>
+        Nhóm học phần
+        <select
+          value={c.group || ''}
+          onChange={(e) => patch({ group: e.target.value })}
+        >
+          <option value="">Chưa phân nhóm</option>
+          <option value="major">Chuyên ngành</option>
+          <option value="general">Đại cương</option>
+          <option value="basic">Khoa học cơ bản</option>
+        </select>
+      </label>
+      {data.settings.profile === 'hust' && c.kind === 'regular' && (
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={!!c.thesis}
+            onChange={(e) => patch({ thesis: e.target.checked })}
+          />
+          Đồ án / khóa luận tốt nghiệp
+        </label>
+      )}
+      {excluded({ ...c, forceInclude: false }, data.settings) && (
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={!!c.forceInclude}
+            onChange={(e) => patch({ forceInclude: e.target.checked })}
+          />
+          Tính môn được tự động loại theo quy chế
+        </label>
+      )}
+      {c.kind === 'regular' && !excluded(c, data.settings) && (
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={c.includeInTermGpa !== false}
+            onChange={(e) => patch({ includeInTermGpa: e.target.checked })}
+          />
+          Tính vào GPA học kỳ
+        </label>
+      )}
+      {c.kind === 'regular' &&
+        !excluded(c, data.settings) &&
+        c.includeInTermGpa === false && (
+          <small>Môn này vẫn được xét khi tính CPA tích lũy.</small>
+        )}
       <div className="tabs">
         {[
           ['direct', 'Điểm tổng kết'],

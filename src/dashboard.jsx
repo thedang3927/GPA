@@ -11,6 +11,7 @@ import {
 import { fmt, shortTerm, rank } from './core'
 import { CourseTable } from './tables'
 import { Select } from './Select'
+import { StudyNotice } from './Awards'
 function Diff({ a, b }) {
   if (a == null || b == null) return <small>Chưa có kỳ đối chiếu</small>
   const delta = a - b,
@@ -29,7 +30,7 @@ function Metrics({ t, prev, s }) {
   const { gpa, cpa, items } = t
   const pct = Math.round((100 * cpa.earned) / s.total)
   const total = items.filter(
-    (c) => !['skip', 'transfer'].includes(c.kind),
+    (c) => !c.excluded && !['skip', 'transfer'].includes(c.kind),
   ).length
   return (
     <section className="metrics">
@@ -311,14 +312,19 @@ function Trend({ history, choose }) {
     </article>
   )
 }
-function Distribution({ t }) {
+function Distribution({ t, s }) {
   const [scope, set] = useState('cpa')
   const rows = t[scope].counted
-  const groups = ['A', 'B', 'C', 'D', 'F'].map((l, i) => ({
-    name: i < 4 ? l + '+ / ' + l : l,
-    color: ['#0ba884', '#8874ed', '#55a1fc', '#f8b64b', '#ef737b'][i],
-    n: rows.filter((c) => c.letter.startsWith(l)).length,
-  }))
+  const groups = ['A', 'B', 'C', 'D', 'F']
+    .map((l, i) => ({
+      name: s.scale
+        .filter((r) => r[0].startsWith(l))
+        .map((r) => r[0])
+        .join(' / '),
+      color: ['#0ba884', '#8874ed', '#55a1fc', '#f8b64b', '#ef737b'][i],
+      n: rows.filter((c) => c.letter.startsWith(l)).length,
+    }))
+    .filter((g) => g.name)
   let start = 0
   return (
     <article className="card dist">
@@ -391,12 +397,13 @@ export function Dashboard({ history, t, s, choose, open, go }) {
   return (
     <>
       <Metrics t={t} prev={history[history.indexOf(t) - 1]} s={s} />
+      <StudyNotice {...{ history, t, s, go }} />
       <section className="charts">
         <Trend
           history={history.slice(0, history.indexOf(t) + 1)}
           choose={choose}
         />
-        <Distribution t={t} />
+        <Distribution t={t} s={s} />
       </section>
       <article className="card tablecard compact">
         <div className="split tablehead">
@@ -407,12 +414,7 @@ export function Dashboard({ history, t, s, choose, open, go }) {
             Xem tất cả <ArrowRight size={16} />
           </button>
         </div>
-        <CourseTable
-          rows={t.items}
-          open={open}
-          history={history}
-          compact
-        />
+        <CourseTable rows={t.items} open={open} history={history} compact />
       </article>
     </>
   )
